@@ -1,0 +1,6 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Send all traffic into /public (cPanel / LiteSpeed subdirectory deploys)
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

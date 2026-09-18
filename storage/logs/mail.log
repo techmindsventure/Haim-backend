@@ -1,0 +1,30 @@
+2026-08-19T23:34:09+00:00 TO: contact@primaveragallery.com SUBJECT: Contact Form Submission
+New contact submission
+
+Name: Test
+Email: test@example.com
+Message: Hello
+
+---
+2026-08-20T17:47:11+00:00 TO: contact@primaveragallery.com SUBJECT: Contact Form Submission
+New contact submission
+
+Name: Test
+Email: test@example.com
+Phone: 212-555-0100
+Subject: Hello
+Message: Test message
+Consent: 1
+
+---
+2026-08-20T17:49:41+00:00 TO: contact@primaveragallery.com SUBJECT: Contact Form Submission
+New contact submission
+
+Name: QA User
+Email: qa@example.com
+Phone: 212-555-0199
+Subject: Visit
+Message: Would like to visit.
+Consent: 1
+
+---

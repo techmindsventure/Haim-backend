@@ -1,0 +1,354 @@
+[
+  {
+    "wp_id": 92,
+    "name": "Furniture",
+    "slug": "furniture",
+    "description": "Beautiful, fine and unusual furniture has always been an important part of Primavera Gallery. We have fine pieces by the foremost French, Italian and American designers from Art Deco through  to Contemporary Design.",
+    "parent_wp_id": 0,
+    "count": 70
+  },
+  {
+    "wp_id": 96,
+    "name": "Paintings and Works on Paper",
+    "slug": "paintings",
+    "description": "For a beautiful and distinctive interior, there must be interesting things on the walls. We have a varied selection of photography, drawings, and paintings, many by  the most important artists associated with the French Art Deco movement.",
+    "parent_wp_id": 0,
+    "count": 29
+  },
+  {
+    "wp_id": 98,
+    "name": "Lighting",
+    "slug": "lighting",
+    "description": "Lighting is, obviously, essential to any home, and having interesting and stylish lighting is an important consideration in interior design. We have very interesting table and floor lamps, as well as sconces in a variety of styles and periods.",
+    "parent_wp_id": 0,
+    "count": 31
+  },
+  {
+    "wp_id": 100,
+    "name": "Brooches and Clips",
+    "slug": "brooches",
+    "description": "",
+    "parent_wp_id": 160,
+    "count": 60,
+    "sort_order": 5
+  },
+  {
+    "wp_id": 103,
+    "name": "Rings",
+    "slug": "rings",
+    "description": " ",
+    "parent_wp_id": 160,
+    "count": 83,
+    "sort_order": 1
+  },
+  {
+    "wp_id": 105,
+    "name": "Sculpture",
+    "slug": "sculpture",
+    "description": "A beautiful sculpture can add so much to a home. We have an especially fine collection of work by the highly important French sculptor Pierre Auguste Janniot, who also created some of the sculptures for the exterior of Rockefeller Center in New York City.",
+    "parent_wp_id": 342,
+    "count": 22
+  },
+  {
+    "wp_id": 110,
+    "name": "Bracelets",
+    "slug": "bracelets",
+    "description": "",
+    "parent_wp_id": 160,
+    "count": 27,
+    "sort_order": 4
+  },
+  {
+    "wp_id": 112,
+    "name": "Glass",
+    "slug": "glass",
+    "description": "Throughout recorded history and probably before, people have been making glass, and the possibilities have yet to be exhausted. We have wonderful examples of French Art Deco glass, Austrian and French Art Nouveau, Italian mid-century, and contemporary.",
+    "parent_wp_id": 0,
+    "count": 61
+  },
+  {
+    "wp_id": 113,
+    "name": "Necklaces",
+    "slug": "necklaces",
+    "description": "",
+    "parent_wp_id": 160,
+    "count": 25,
+    "sort_order": 3
+  },
+  {
+    "wp_id": 114,
+    "name": "Earrings",
+    "slug": "earrings",
+    "description": "",
+    "parent_wp_id": 160,
+    "count": 26,
+    "sort_order": 2
+  },
+  {
+    "wp_id": 123,
+    "name": "Silver and Metal Work",
+    "slug": "silver_and_metal_work",
+    "description": "A beautiful home requires more than just furniture. Interesting and unusual silver and metal objects are very special, as they are useful and durable, and the brightness of silver adds a lively and sophisticated element to any decor.",
+    "parent_wp_id": 128,
+    "count": 39
+  },
+  {
+    "wp_id": 124,
+    "name": "Men's Accessories",
+    "slug": "men",
+    "description": "",
+    "parent_wp_id": 160,
+    "count": 18,
+    "sort_order": 6
+  },
+  {
+    "wp_id": 127,
+    "name": "Ceramics and Porcelain",
+    "slug": "ceramics_and_porcelain",
+    "description": "Ceramics and porcelain offer many beautiful choices of form, glazing, and other surface decoration. We have a beautiful selection of French ceramics by the foremost ceramicists of the Art Deco period, as well as Gio Ponto for Ginori, and wonderful pieces by the famed Sevrés.  The pieces add elegance and individuality to an interior, and there are many avid ceramics and porcelain collectors.",
+    "parent_wp_id": 128,
+    "count": 18
+  },
+  {
+    "wp_id": 128,
+    "name": "Applied and Decorative Arts",
+    "slug": "applied_arts",
+    "description": "Primavera Gallery has a beautiful selection of interesting and unusual mirrors, carpets, boxes and other decorative pieces from Art Nouveau through the1970's -- pieces that add distinction and personality to any interior.",
+    "parent_wp_id": 0,
+    "count": 9
+  },
+  {
+    "wp_id": 130,
+    "name": "Books and Publications",
+    "slug": "books-and-publications",
+    "description": "In our many visits to Europe over the years, Primavera Gallery has acquired quite a lot of valuable and interesting period documentation relating to Art Deco and later Decorative Arts movements.",
+    "parent_wp_id": 0,
+    "count": 77
+  },
+  {
+    "wp_id": 133,
+    "name": "Miscellaneous",
+    "slug": "miscellaneous",
+    "description": "",
+    "parent_wp_id": 0,
+    "count": 0
+  },
+  {
+    "wp_id": 160,
+    "name": "Jewelry",
+    "slug": "jewelry",
+    "description": "For over 40 years, Primavera Gallery has been known for exceptional fine jewelry by all the major jewelry houses and designers in the US and Europe. We seek out the rare and unusual, and also offer antique pieces as well as  contemporary design and artist's jewelry.",
+    "parent_wp_id": 0,
+    "count": 130
+  },
+  {
+    "wp_id": 248,
+    "name": "Vintage Holiday Cards",
+    "slug": "holiday_cards",
+    "description": "These exquisite Holiday cards were created Paris in the 1920’s, and were produced by a process known as pochoire, whereby each color is laid-in by hand using a stencil. The colors are as fresh and vibrant as when they were made. These cards are very rare, and make lovely and elegant small gifts. We have sold many to people who collect and frame them.",
+    "parent_wp_id": 0,
+    "count": 25
+  },
+  {
+    "wp_id": 342,
+    "name": "Fine Art",
+    "slug": "fine-art",
+    "description": "",
+    "parent_wp_id": 0,
+    "count": 4
+  },
+  {
+    "wp_id": 433,
+    "name": "Tables",
+    "slug": "tables",
+    "description": "",
+    "parent_wp_id": 92,
+    "count": 22
+  },
+  {
+    "wp_id": 434,
+    "name": "Chairs",
+    "slug": "chairs",
+    "description": "",
+    "parent_wp_id": 92,
+    "count": 24
+  },
+  {
+    "wp_id": 435,
+    "name": "Consoles",
+    "slug": "consoles",
+    "description": "",
+    "parent_wp_id": 92,
+    "count": 5
+  },
+  {
+    "wp_id": 436,
+    "name": "Cabinets",
+    "slug": "cabinets",
+    "description": "",
+    "parent_wp_id": 92,
+    "count": 7
+  },
+  {
+    "wp_id": 437,
+    "name": "Desks",
+    "slug": "desks",
+    "description": "",
+    "parent_wp_id": 92,
+    "count": 2
+  },
+  {
+    "wp_id": 438,
+    "name": "Seating",
+    "slug": "seating",
+    "description": "",
+    "parent_wp_id": 92,
+    "count": 6
+  },
+  {
+    "wp_id": 439,
+    "name": "Mirrors",
+    "slug": "mirrors",
+    "description": "",
+    "parent_wp_id": 92,
+    "count": 6
+  },
+  {
+    "wp_id": 441,
+    "name": "Table lamps",
+    "slug": "table-lamps",
+    "description": "",
+    "parent_wp_id": 98,
+    "count": 19
+  },
+  {
+    "wp_id": 442,
+    "name": "Floor lamps",
+    "slug": "floor-lamps",
+    "description": "",
+    "parent_wp_id": 98,
+    "count": 6
+  },
+  {
+    "wp_id": 443,
+    "name": "Sconces",
+    "slug": "sconces",
+    "description": "",
+    "parent_wp_id": 98,
+    "count": 9
+  },
+  {
+    "wp_id": 444,
+    "name": "Hanging Fixtures",
+    "slug": "hanging-fixtures",
+    "description": "",
+    "parent_wp_id": 98,
+    "count": 0
+  },
+  {
+    "wp_id": 445,
+    "name": "Paintings",
+    "slug": "paintings-paintings",
+    "description": "",
+    "parent_wp_id": 96,
+    "count": 12
+  },
+  {
+    "wp_id": 446,
+    "name": "Photography",
+    "slug": "photography",
+    "description": "",
+    "parent_wp_id": 96,
+    "count": 4
+  },
+  {
+    "wp_id": 447,
+    "name": "Drawings",
+    "slug": "drawings",
+    "description": "",
+    "parent_wp_id": 96,
+    "count": 10
+  },
+  {
+    "wp_id": 448,
+    "name": "Collage",
+    "slug": "collage",
+    "description": "",
+    "parent_wp_id": 96,
+    "count": 0
+  },
+  {
+    "wp_id": 449,
+    "name": "Art Deco Theater costume",
+    "slug": "art-deco-theater-costume",
+    "description": "",
+    "parent_wp_id": 96,
+    "count": 0
+  },
+  {
+    "wp_id": 451,
+    "name": "Watches",
+    "slug": "watches",
+    "description": "",
+    "parent_wp_id": 160,
+    "count": 11,
+    "sort_order": 8
+  },
+  {
+    "wp_id": 452,
+    "name": "Miscellanious",
+    "slug": "miscellanious",
+    "description": "",
+    "parent_wp_id": 160,
+    "count": 7,
+    "sort_order": 7
+  },
+  {
+    "wp_id": 453,
+    "name": "Objects",
+    "slug": "objects",
+    "description": "",
+    "parent_wp_id": 112,
+    "count": 13
+  },
+  {
+    "wp_id": 454,
+    "name": "Vases",
+    "slug": "vases",
+    "description": "",
+    "parent_wp_id": 112,
+    "count": 48
+  },
+  {
+    "wp_id": 492,
+    "name": "Uncategorized",
+    "slug": "uncategorized",
+    "description": "",
+    "parent_wp_id": 0,
+    "count": 1
+  },
+  {
+    "wp_id": 556,
+    "name": "rugs and carpets",
+    "slug": "rugs-and-carpets",
+    "description": "",
+    "parent_wp_id": 0,
+    "count": 1
+  },
+  {
+    "wp_id": 619,
+    "name": "necklaces",
+    "slug": "necklaces-2",
+    "description": "",
+    "parent_wp_id": 0,
+    "count": 0
+  },
+  {
+    "wp_id": 620,
+    "name": "hair clips",
+    "slug": "hair-clips",
+    "description": "",
+    "parent_wp_id": 0,
+    "count": 0
+  }
+]

@@ -1,0 +1,71 @@
+{
+  "hero": {
+    "video": "/media/uploads/2026/04/0416.mp4",
+    "poster": "/media/uploads/revslider/video-media/0416_33.jpeg",
+    "title": "The Best of Twentieth\nCentury Design",
+    "subtitle": "browse the collection",
+    "link": "/catalog/"
+  },
+  "welcome": {
+    "image": "/media/uploads/2026/04/image-97.png",
+    "image_secondary": "/media/uploads/2026/04/image-19-2.png",
+    "title": "Welcome To\nPrimavera Gallery",
+    "signature": "/media/uploads/2017/07/signature.gif"
+  },
+  "category_tiles": [
+    {
+      "title": "Jewelry",
+      "image": "/media/uploads/2026/04/Group-1686565284-1.png",
+      "link": "/product-category/jewelry/"
+    },
+    {
+      "title": "Furniture",
+      "image": "/media/uploads/2026/04/image-20-1.png",
+      "link": "/product-category/furniture/"
+    },
+    {
+      "title": "Glass",
+      "image": "/media/uploads/2026/04/image-25-4.png",
+      "link": "/product-category/glass/"
+    },
+    {
+      "title": "Paintings & Works On Paper",
+      "image": "/media/uploads/2026/04/image-16.png",
+      "link": "/product-category/paintings/"
+    },
+    {
+      "title": "Lighting",
+      "image": "/media/uploads/2026/04/image-15-e1774378493761.png",
+      "link": "/product-category/lighting/"
+    },
+    {
+      "title": "Silver & Metalwork",
+      "image": "/media/uploads/2026/04/85203.png",
+      "link": "/product-category/applied_arts/silver_and_metal_work/"
+    },
+    {
+      "title": "Sculpture",
+      "image": "/media/uploads/2026/04/image-24-1.png",
+      "link": "/product-category/fine-art/sculpture/"
+    },
+    {
+      "title": "Ceramics & Porcelain",
+      "image": "/media/uploads/2026/04/image-18-2.png",
+      "link": "/product-category/applied_arts/ceramics_and_porcelain/"
+    },
+    {
+      "title": "Books & Publications",
+      "image": "/media/uploads/2026/04/image-22-2.png",
+      "link": "/product-category/books-and-publications/"
+    },
+    {
+      "title": "Vintage Holiday Cards",
+      "image": "/media/uploads/2026/04/image-16-1.png",
+      "link": "/product-category/holiday_cards/"
+    }
+  ],
+  "blog_teaser": {
+    "title": "From The Primavera Blog",
+    "post_count": 2
+  }
+}

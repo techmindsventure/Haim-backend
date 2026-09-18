@@ -1,0 +1,98 @@
+{
+  "menu_main": [
+    {
+      "label": "JEWELRY",
+      "url": "/product-category/jewelry/"
+    },
+    {
+      "label": "GLASS",
+      "url": "/product-category/glass/"
+    },
+    {
+      "label": "FURNITURE",
+      "url": "/product-category/furniture/"
+    },
+    {
+      "label": "SCULPTURE",
+      "url": "/product-category/fine-art/sculpture/"
+    },
+    {
+      "label": "PAINTINGS & WORKS ON PAPER",
+      "url": "/product-category/paintings/"
+    },
+    {
+      "label": "CERAMICS & PORCELAIN",
+      "url": "/product-category/applied_arts/ceramics_and_porcelain/"
+    },
+    {
+      "label": "SILVER & METAL WORK",
+      "url": "/product-category/applied_arts/silver_and_metal_work/"
+    },
+    {
+      "label": "LIGHTING",
+      "url": "/product-category/lighting/"
+    },
+    {
+      "label": "VINTAGE HOLIDAY CARDS",
+      "url": "/product-category/holiday_cards/"
+    },
+    {
+      "label": "BOOKS & PUBLICATIONS",
+      "url": "/product-category/books-and-publications/"
+    }
+  ],
+  "menu_top": [
+    {
+      "label": "About",
+      "url": "/about-the-gallery/"
+    },
+    {
+      "label": "Visit",
+      "url": "/contact-us/"
+    },
+    {
+      "label": "The Primavera Gallery Blog",
+      "url": "/our-blog/"
+    },
+    {
+      "label": "Designers & Artists A to Z",
+      "url": "/designers/"
+    }
+  ],
+  "menu_footer_about": [
+    {
+      "label": "About",
+      "url": "/about-the-gallery/"
+    },
+    {
+      "label": "Visit",
+      "url": "/contact-us/"
+    },
+    {
+      "label": "Press",
+      "url": "/press/"
+    },
+    {
+      "label": "Exhibitions",
+      "url": "/press-2/"
+    }
+  ],
+  "menu_footer_follow": [
+    {
+      "label": "Our Blog",
+      "url": "/our-blog/"
+    },
+    {
+      "label": "Facebook",
+      "url": "https://www.facebook.com/primaveragallery/"
+    },
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/primaveragallery.ny/"
+    },
+    {
+      "label": "Pinterest",
+      "url": "https://www.pinterest.com/contactprimaver/"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Lightweight artisan-style CLI.
+ * Usage:
+ *   php artisan key:generate
+ *   php artisan migrate:wordpress [sql-path]
+ *   php artisan storage:link
+ */
+
+$command = $argv[1] ?? 'migrate:wordpress';
+
+require __DIR__ . '/bootstrap/autoload.php';
+
+define('BASE_PATH', __DIR__);
+
+$envFile = BASE_PATH . '/.env';
+if (file_exists($envFile)) {
+    foreach (file($envFile) as $line) {
+        $line = trim($line);
+        if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) {
+            continue;
+        }
+        [$key, $value] = explode('=', $line, 2);
+        $_ENV[trim($key)] = trim($value, " \t\"'");
+    }
+}
+
+function env(string $key, mixed $default = null): mixed
+{
+    return $_ENV[$key] ?? $default;
+}
+
+function BPATH(string $path = ''): string
+{
+    return BASE_PATH . ($path ? '/' . ltrim($path, '/') : '');
+}
+
+if ($command === 'key:generate' || $command === 'key:gen') {
+    $key = 'base64:' . base64_encode(random_bytes(32));
+    $envPath = BASE_PATH . '/.env';
+    if (!file_exists($envPath)) {
+        echo "No .env file found. Copy .env.example first.\n";
+        exit(1);
+    }
+    $env = file_get_contents($envPath);
+    if (preg_match('/^APP_KEY=.*$/m', $env)) {
+        $env = preg_replace('/^APP_KEY=.*$/m', 'APP_KEY=' . $key, $env, 1);
+    } else {
+        $env = 'APP_KEY=' . $key . "\n" . $env;
+    }
+    file_put_contents($envPath, $env);
+    echo "Application key set successfully.\n";
+    echo "APP_KEY={$key}\n";
+    exit(0);
+}
+
+if ($command === 'storage:link') {
+    $target = BPATH('storage/app/public');
+    $link = BPATH('public/storage');
+    if (!is_dir($target)) {
+        mkdir($target, 0755, true);
+    }
+    if (is_link($link) || file_exists($link)) {
+        echo "Link already exists: $link\n";
+        exit(0);
+    }
+    if (!symlink($target, $link)) {
+        echo "Could not create storage link.\n";
+        exit(1);
+    }
+    echo "Linked $link -> $target\n";
+    exit(0);
+}
+
+$sqlPath = $argv[2] ?? env('WP_SQL_PATH', '../primaveragallery_db.sql');
+if (!str_starts_with($sqlPath, '/')) {
+    $sqlPath = BASE_PATH . '/' . ltrim($sqlPath, './');
+}
+
+echo "Extracting WordPress data...\n";
+$extractScript = dirname(BASE_PATH) . '/scripts/extract-wp-data.py';
+if (file_exists($extractScript)) {
+    passthru('python3 ' . escapeshellarg($extractScript), $code);
+    if ($code !== 0) {
+        echo "Extraction failed.\n";
+        exit(1);
+    }
+}
+
+App\Database\Connection::configure();
+App\Database\Seeder::migrate(BASE_PATH . '/database/schema.sql');
+App\Database\Seeder::seed(BASE_PATH . '/database/seed-data');
+
+echo "Migration complete (MariaDB).\n";

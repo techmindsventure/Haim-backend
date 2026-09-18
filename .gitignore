@@ -1,0 +1,3 @@
+/database/*.sqlite
+/storage/app/public/uploads
+/public/storage
