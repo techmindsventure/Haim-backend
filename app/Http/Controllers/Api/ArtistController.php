@@ -18,6 +18,7 @@ final class ArtistController extends BaseController
         );
         $artists = $stmt->fetchAll();
         foreach ($artists as &$artist) {
+            $artist['description'] = \App\Support\MediaUrl::rewriteHtml($this->normalizeHtml($artist['description'] ?? null));
             $artist['product_count'] = (int) ($artist['product_count'] ?? 0);
             $artist['count'] = $artist['product_count'];
             $artist['typography'] = \App\Support\Typography::forApi($artist['typography'] ?? null);
@@ -46,6 +47,7 @@ final class ArtistController extends BaseController
             http_response_code(404);
             return ['message' => 'Artist not found'];
         }
+        $artist['description'] = \App\Support\MediaUrl::rewriteHtml($this->normalizeHtml($artist['description'] ?? null));
         $artist['typography'] = \App\Support\Typography::forApi($artist['typography'] ?? null);
 
         $query['artist'] = $params['slug'];

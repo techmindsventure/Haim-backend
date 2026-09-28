@@ -5,6 +5,10 @@
     "collection_image": "/storage/uploads/about/gallery.png",
     "jewelry_image": "/storage/uploads/about/Templier-Pin.png",
     "museums_image": "/storage/uploads/about/Janniot-Tete-Ideal-for-catalogue-1734x2048.jpg",
-    "timeline_image": "/storage/uploads/about/new_timeline.jpg"
+    "timeline_image": "/storage/uploads/about/new_timeline.jpg",
+    "collection_button_label": "Explore the Collection",
+    "collection_button_link": "/catalog",
+    "jewelry_button_label": "Shop Jewelry",
+    "jewelry_button_link": "/product-category/jewelry"
   }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Support\MediaUrl;
 use App\Support\Slugger;
 use App\Support\Typography;
 
@@ -81,6 +82,7 @@ final class ArtistAdminController extends AdminController
             return null;
         }
         $row['id'] = (int) $row['id'];
+        $row['description'] = MediaUrl::rewriteHtml($this->normalizeHtml($row['description'] ?? null));
         $row['typography'] = Typography::forApi($row['typography'] ?? null);
         return $row;
     }
@@ -102,7 +104,7 @@ final class ArtistAdminController extends AdminController
         $fields = [
             $name,
             $slug,
-            (string) ($body['description'] ?? ''),
+            MediaUrl::rewriteHtml($this->normalizeHtml((string) ($body['description'] ?? ''))),
             $body['attribute_url'] ?? null,
             $body['seo_title'] ?? null,
             $body['seo_description'] ?? null,

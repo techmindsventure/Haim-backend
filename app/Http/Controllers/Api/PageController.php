@@ -17,7 +17,9 @@ final class PageController extends BaseController
             return ['message' => 'Page not found'];
         }
         $page['content'] = \App\Support\MediaUrl::rewriteHtml($this->normalizeHtml($page['content'] ?? null));
-        $page['blocks'] = $page['blocks'] ? \App\Support\MediaUrl::absolutizeDeep(json_decode($page['blocks'], true)) : null;
+        $blocks = $page['blocks'] ? json_decode($page['blocks'], true) : null;
+        $page['blocks'] = is_array($blocks) ? \App\Support\MediaUrl::rewriteDeep($blocks) : null;
+        $page['blocks'] = $page['blocks'] ? \App\Support\MediaUrl::absolutizeDeep($page['blocks']) : null;
         $page['typography'] = \App\Support\Typography::forApi($page['typography'] ?? null);
         return ['data' => $page];
     }

@@ -6,16 +6,6 @@ namespace App\Http\Controllers\Api\Admin;
 
 final class MediaAdminController extends AdminController
 {
-    private const ALLOWED = [
-        'image/jpeg' => 'jpg',
-        'image/png' => 'png',
-        'image/gif' => 'gif',
-        'image/webp' => 'webp',
-        'image/svg+xml' => 'svg',
-        'video/mp4' => 'mp4',
-        'application/pdf' => 'pdf',
-    ];
-
     public function index(array $params, array $query, array $body = []): array
     {
         $page = max(1, (int) ($query['page'] ?? 1));
@@ -44,14 +34,15 @@ final class MediaAdminController extends AdminController
         }
 
         $tmp = (string) $file['tmp_name'];
-        $finfo = new \finfo(FILEINFO_MIME_TYPE);
-        $mime = $finfo->file($tmp) ?: (string) ($file['type'] ?? '');
-        if (!isset(self::ALLOWED[$mime])) {
-            return $this->fail('Validation failed', 422, ['file' => ['Unsupported file type']]);
-        }
-
-        $ext = self::ALLOWED[$mime];
         $original = (string) ($file['name'] ?? 'upload');
+        $ext = (new \App\Services\MediaStorageService($this->db()))->extensionForUpload(
+            $tmp,
+            $original,
+            (string) ($file['type'] ?? '')
+        );
+        if ($ext === null) {
+            return $this->fail('Validation failed', 422, ['file' => ['Unsupported file type. Use JPG, PNG, GIF, WebP, AVIF, SVG, MP4, or PDF.']]);
+        }
         $safeBase = preg_replace('/[^a-zA-Z0-9._-]+/', '-', pathinfo($original, PATHINFO_FILENAME)) ?: 'file';
         $filename = strtolower($safeBase) . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
         $subdir = date('Y/m');
@@ -67,7 +58,8 @@ final class MediaAdminController extends AdminController
             return $this->fail('Could not store the uploaded file', 500);
         }
 
-        $size = (int) ($file['size'] ?? filesize($dest) ?: 0);
+        $size = (int) ($file['size'] ?? (is_file($dest) ? filesize($dest) : 0));
+        $mime = \App\Support\UploadedFileType::mimeForExtension($ext);
         $this->db()->prepare(
             'INSERT INTO media (path, original_name, mime, size) VALUES (?, ?, ?, ?)'
         )->execute([$relative, $original, $mime, $size]);

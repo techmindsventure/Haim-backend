@@ -109,7 +109,7 @@ final class ProductService
             'id' => (int) $product['id'],
             'title' => $product['title'],
             'slug' => $product['slug'],
-            'excerpt' => $product['excerpt'] ?? '',
+            'excerpt' => MediaUrl::rewriteHtml((string) ($product['excerpt'] ?? '')),
             'price_range' => $product['price_range'] ?? '',
             'status' => $product['status'],
             'status_label' => $product['status'] === 'sold' ? 'Sold' : null,
@@ -119,7 +119,7 @@ final class ProductService
         ];
 
         if ($detailed) {
-            $formatted['description'] = $product['description'] ?? '';
+            $formatted['description'] = MediaUrl::rewriteHtml((string) ($product['description'] ?? ''));
             $formatted['seo_title'] = $product['seo_title'] ?? $product['title'];
             $formatted['seo_description'] = $product['seo_description'] ?? $product['excerpt'];
 
@@ -230,8 +230,8 @@ final class ProductService
         $fields = [
             $title,
             $slug,
-            (string) ($body['description'] ?? ''),
-            (string) ($body['excerpt'] ?? ''),
+            MediaUrl::rewriteHtml((string) ($body['description'] ?? '')),
+            MediaUrl::rewriteHtml((string) ($body['excerpt'] ?? '')),
             (string) ($body['price_range'] ?? ''),
             $status,
             $body['featured_image'] ? MediaUrl::toPublicPath((string) $body['featured_image']) : null,
@@ -269,7 +269,8 @@ final class ProductService
     {
         $formatted = $this->formatProduct($product, true);
         $formatted['menu_order'] = (int) ($product['menu_order'] ?? 0);
-        $formatted['description'] = $product['description'] ?? '';
+        $formatted['description'] = MediaUrl::rewriteHtml((string) ($product['description'] ?? ''));
+        $formatted['excerpt'] = MediaUrl::rewriteHtml((string) ($product['excerpt'] ?? ''));
         $formatted['seo_title'] = $product['seo_title'] ?? '';
         $formatted['seo_description'] = $product['seo_description'] ?? '';
 

@@ -90,6 +90,34 @@ final class MediaUrl
         return $out;
     }
 
+    /**
+     * Recursively rewrite upload URLs inside nested CMS structures (page blocks, etc.).
+     */
+    public static function rewriteDeep(mixed $value): mixed
+    {
+        if (is_string($value)) {
+            // Only touch strings that look like HTML / URLs with upload paths.
+            if (
+                str_contains($value, 'wp-content/uploads')
+                || str_contains($value, 'media/uploads')
+                || str_contains($value, '/storage/uploads')
+                || str_contains($value, '<img')
+                || str_contains($value, '<a ')
+            ) {
+                return self::rewriteHtml($value);
+            }
+            return $value;
+        }
+        if (!is_array($value)) {
+            return $value;
+        }
+        $out = [];
+        foreach ($value as $key => $item) {
+            $out[$key] = self::rewriteDeep($item);
+        }
+        return $out;
+    }
+
     /** Rewrite legacy WP upload URLs inside HTML to backend /storage/uploads. */
     public static function rewriteHtml(?string $html): string
     {

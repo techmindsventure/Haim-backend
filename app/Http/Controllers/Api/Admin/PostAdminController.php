@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Services\MediaStorageService;
+use App\Support\MediaUrl;
 use App\Support\Slugger;
 use App\Support\Typography;
 
@@ -84,6 +85,8 @@ final class PostAdminController extends AdminController
     private function format(array $row): array
     {
         $row['id'] = (int) $row['id'];
+        $row['content'] = MediaUrl::rewriteHtml($this->normalizeHtml($row['content'] ?? null));
+        $row['excerpt'] = MediaUrl::rewriteHtml($this->normalizeHtml($row['excerpt'] ?? null));
         $row['categories'] = $this->decodeList($row['categories'] ?? null);
         $row['tags'] = $this->decodeList($row['tags'] ?? null);
         $row['typography'] = Typography::forApi($row['typography'] ?? null);
@@ -148,8 +151,8 @@ final class PostAdminController extends AdminController
         $fields = [
             $title,
             $slug,
-            (string) ($body['content'] ?? ''),
-            (string) ($body['excerpt'] ?? ''),
+            MediaUrl::rewriteHtml($this->normalizeHtml((string) ($body['content'] ?? ''))),
+            MediaUrl::rewriteHtml($this->normalizeHtml((string) ($body['excerpt'] ?? ''))),
             $featured,
             $this->encodeList($body['categories'] ?? []),
             $this->encodeList($body['tags'] ?? []),

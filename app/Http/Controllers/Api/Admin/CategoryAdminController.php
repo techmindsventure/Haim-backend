@@ -157,6 +157,7 @@ final class CategoryAdminController extends AdminController
         $row['parent_id'] = $row['parent_id'] !== null ? (int) $row['parent_id'] : null;
         $row['product_count'] = isset($row['product_count']) ? (int) $row['product_count'] : null;
         $row['image'] = !empty($row['image']) ? MediaUrl::absolute((string) $row['image']) : null;
+        $row['description'] = MediaUrl::rewriteHtml($this->normalizeHtml($row['description'] ?? null));
         $row['typography'] = Typography::forApi($row['typography'] ?? null);
         return $row;
     }
@@ -184,7 +185,7 @@ final class CategoryAdminController extends AdminController
             $name,
             $slug,
             $parentId,
-            (string) ($body['description'] ?? ''),
+            MediaUrl::rewriteHtml($this->normalizeHtml((string) ($body['description'] ?? ''))),
             $image,
             $sortOrder,
             $body['seo_title'] ?? null,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Services\MediaStorageService;
+use App\Support\MediaUrl;
 use App\Support\Slugger;
 use App\Support\Typography;
 
@@ -77,7 +78,9 @@ final class PageAdminController extends AdminController
     private function format(array $row): array
     {
         $row['id'] = (int) $row['id'];
-        $row['blocks'] = $row['blocks'] ? json_decode($row['blocks'], true) : null;
+        $row['content'] = MediaUrl::rewriteHtml($this->normalizeHtml($row['content'] ?? null));
+        $blocks = $row['blocks'] ? json_decode((string) $row['blocks'], true) : null;
+        $row['blocks'] = is_array($blocks) ? MediaUrl::rewriteDeep($blocks) : null;
         $row['typography'] = Typography::forApi($row['typography'] ?? null);
         return $row;
     }
@@ -94,8 +97,10 @@ final class PageAdminController extends AdminController
             $slugSource = $id && $oldRow ? (trim((string) ($oldRow['slug'] ?? '')) ?: $title) : $title;
         }
         $slug = Slugger::unique($this->db(), 'pages', $slugSource, $id);
+        $content = MediaUrl::rewriteHtml($this->normalizeHtml((string) ($body['content'] ?? '')));
         $blocks = $body['blocks'] ?? null;
         if (is_array($blocks)) {
+            $blocks = MediaUrl::rewriteDeep($blocks);
             $blocks = json_encode($blocks, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         } elseif (is_string($blocks) && $blocks !== '') {
             json_decode($blocks, true);
@@ -108,7 +113,7 @@ final class PageAdminController extends AdminController
         $fields = [
             $title,
             $slug,
-            (string) ($body['content'] ?? ''),
+            $content,
             (string) ($body['template'] ?? 'default'),
             $blocks,
             $body['seo_title'] ?? null,

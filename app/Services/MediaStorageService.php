@@ -5,20 +5,11 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Support\MediaUrl;
+use App\Support\UploadedFileType;
 use PDO;
 
 final class MediaStorageService
 {
-    private const ALLOWED = [
-        'image/jpeg' => 'jpg',
-        'image/png' => 'png',
-        'image/gif' => 'gif',
-        'image/webp' => 'webp',
-        'image/svg+xml' => 'svg',
-        'video/mp4' => 'mp4',
-        'application/pdf' => 'pdf',
-    ];
-
     public function __construct(private PDO $db) {}
 
     /** @return array{path: string, original_name: string|null, mime: string|null, size: int} */
@@ -33,14 +24,11 @@ final class MediaStorageService
         }
 
         $tmp = (string) $file['tmp_name'];
-        $finfo = new \finfo(FILEINFO_MIME_TYPE);
-        $mime = $finfo->file($tmp) ?: (string) ($file['type'] ?? '');
-        if (!isset(self::ALLOWED[$mime])) {
-            throw new \InvalidArgumentException('Unsupported file type');
-        }
-
-        $ext = self::ALLOWED[$mime];
         $original = (string) ($file['name'] ?? 'upload');
+        $ext = UploadedFileType::extension($tmp, $original, (string) ($file['type'] ?? ''));
+        if ($ext === null) {
+            throw new \InvalidArgumentException('Unsupported file type. Use JPG, PNG, GIF, WebP, AVIF, SVG, MP4, or PDF.');
+        }
         $safeBase = preg_replace('/[^a-zA-Z0-9._-]+/', '-', pathinfo($original, PATHINFO_FILENAME)) ?: 'file';
         $filename = strtolower($safeBase) . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
         $subdir = date('Y/m');
@@ -56,14 +44,22 @@ final class MediaStorageService
             throw new \RuntimeException('Could not store the uploaded file');
         }
 
-        $size = (int) ($file['size'] ?? filesize($dest) ?: 0);
+        $size = (int) ($file['size'] ?? (is_file($dest) ? filesize($dest) : 0));
 
         return [
             'path' => MediaUrl::absolute($relative) ?? $relative,
             'original_name' => $original,
-            'mime' => $mime,
+            'mime' => UploadedFileType::mimeForExtension($ext),
             'size' => $size,
         ];
+    }
+
+    /**
+     * @return non-empty-string|null file extension when the upload is allowed
+     */
+    public function extensionForUpload(string $tmp, string $originalName, string $clientType = ''): ?string
+    {
+        return UploadedFileType::extension($tmp, $originalName, $clientType);
     }
 
     public function normalizePath(?string $path): ?string
