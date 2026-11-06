@@ -66,6 +66,7 @@
   ],
   "blog_teaser": {
     "title": "From The Primavera Blog",
-    "post_count": 2
+    "post_count": 2,
+    "post_ids": []
   }
 }

@@ -34,5 +34,7 @@ return [
     'POST /api/contact' => [ContactController::class, 'contact'],
     'POST /api/product-inquiry' => [ContactController::class, 'productInquiry'],
     'POST /api/admin/login' => 'admin login (email/password from users table, cookie session)',
+    'GET /api/admin/me' => 'current admin profile',
+    'PUT /api/admin/profile' => 'update current admin name/email/password',
     'GET /api/admin/*' => 'authenticated content CRUD (products, categories, artists, posts, pages, menus, redirects, submissions, notifications, media)',
 ];

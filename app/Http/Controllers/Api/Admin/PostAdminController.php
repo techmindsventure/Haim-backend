@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Services\MediaStorageService;
+use App\Support\BlogTopics;
 use App\Support\MediaUrl;
 use App\Support\Slugger;
 use App\Support\Typography;
@@ -87,8 +88,23 @@ final class PostAdminController extends AdminController
         $row['id'] = (int) $row['id'];
         $row['content'] = MediaUrl::rewriteHtml($this->normalizeHtml($row['content'] ?? null));
         $row['excerpt'] = MediaUrl::rewriteHtml($this->normalizeHtml($row['excerpt'] ?? null));
-        $row['categories'] = $this->decodeList($row['categories'] ?? null);
-        $row['tags'] = $this->decodeList($row['tags'] ?? null);
+        $row['categories'] = array_map(static function ($term) {
+            if (!is_array($term)) {
+                return $term;
+            }
+            $resolved = BlogTopics::resolve((string) ($term['name'] ?? ''), (string) ($term['slug'] ?? '') ?: null);
+            return $resolved;
+        }, $this->decodeList($row['categories'] ?? null));
+        $row['tags'] = array_map(static function ($term) {
+            if (!is_array($term)) {
+                return $term;
+            }
+            $name = html_entity_decode((string) ($term['name'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            return [
+                'name' => $name,
+                'slug' => (string) ($term['slug'] ?? Slugger::slugify($name)),
+            ];
+        }, $this->decodeList($row['tags'] ?? null));
         $row['typography'] = Typography::forApi($row['typography'] ?? null);
         return $row;
     }
@@ -105,21 +121,69 @@ final class PostAdminController extends AdminController
         return is_array($decoded) ? $decoded : [];
     }
 
-    private function encodeList(mixed $value): string
+    /**
+     * @param  list<array{name?: string, slug?: string}>|null  $preserve
+     */
+    private function encodeList(mixed $value, bool $asTopics = false, ?array $preserve = null): string
     {
         if (is_string($value)) {
             $decoded = json_decode($value, true);
             if (is_array($decoded)) {
                 $value = $decoded;
             } else {
-                $value = array_values(array_filter(array_map('trim', explode(',', $value))));
-                $value = array_map(static fn ($name) => ['name' => $name, 'slug' => Slugger::slugify($name)], $value);
+                $value = array_values(array_filter(array_map('trim', explode(',', $value)), static fn ($n) => $n !== ''));
             }
         }
         if (!is_array($value)) {
             $value = [];
         }
-        return json_encode($value, JSON_UNESCAPED_UNICODE);
+
+        $preserveByName = [];
+        foreach ($preserve ?? [] as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $n = BlogTopics::normalizeKey((string) ($item['name'] ?? ''));
+            $s = trim((string) ($item['slug'] ?? ''));
+            if ($n !== '' && $s !== '') {
+                $preserveByName[$n] = $s;
+            }
+        }
+
+        $normalized = [];
+        foreach ($value as $item) {
+            if (is_string($item)) {
+                $name = trim($item);
+                $slug = null;
+            } elseif (is_array($item)) {
+                $name = trim((string) ($item['name'] ?? ''));
+                $slug = trim((string) ($item['slug'] ?? '')) ?: null;
+            } else {
+                continue;
+            }
+            if ($name === '' && ($slug === null || $slug === '')) {
+                continue;
+            }
+            if ($name === '' && $slug !== null) {
+                $name = $slug;
+            }
+
+            if ($asTopics) {
+                $key = BlogTopics::normalizeKey($name);
+                $term = BlogTopics::resolve($name, $preserveByName[$key] ?? $slug);
+            } else {
+                $term = [
+                    'name' => html_entity_decode($name, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                    'slug' => $slug ?: Slugger::slugify($name),
+                ];
+            }
+            if ($term['name'] === '') {
+                continue;
+            }
+            $normalized[$term['slug']] = $term;
+        }
+
+        return json_encode(array_values($normalized), JSON_UNESCAPED_UNICODE);
     }
 
     private function save(?int $id, array $body): array
@@ -148,14 +212,17 @@ final class PostAdminController extends AdminController
             $publishedAt = $publishedRaw;
         }
 
+        $oldCategories = $oldRow ? $this->decodeList($oldRow['categories'] ?? null) : [];
+        $oldTags = $oldRow ? $this->decodeList($oldRow['tags'] ?? null) : [];
+
         $fields = [
             $title,
             $slug,
             MediaUrl::rewriteHtml($this->normalizeHtml((string) ($body['content'] ?? ''))),
             MediaUrl::rewriteHtml($this->normalizeHtml((string) ($body['excerpt'] ?? ''))),
             $featured,
-            $this->encodeList($body['categories'] ?? []),
-            $this->encodeList($body['tags'] ?? []),
+            $this->encodeList($body['categories'] ?? [], true, $oldCategories),
+            $this->encodeList($body['tags'] ?? [], false, $oldTags),
             $body['seo_title'] ?? null,
             $body['seo_description'] ?? null,
             Typography::encode($body['typography'] ?? null),

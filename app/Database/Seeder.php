@@ -317,22 +317,7 @@ final class Seeder
         self::ensureLegalPages($pdo);
 
         // Blog posts
-        $posts = json_decode(file_get_contents("$seedDir/blog_posts.json"), true);
-        foreach ($posts as $post) {
-            $pdo->prepare(
-                'INSERT INTO posts (wp_id, title, slug, content, excerpt, featured_image, categories, tags, published_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
-            )->execute([
-                $post['wp_id'],
-                $post['title'],
-                $post['slug'],
-                $post['content'] ?? '',
-                $post['excerpt'] ?? '',
-                self::normalizeMediaUrl($post['featured_image'] ?? null),
-                json_encode($post['categories'] ?? [], JSON_UNESCAPED_UNICODE),
-                json_encode($post['tags'] ?? [], JSON_UNESCAPED_UNICODE),
-                $post['published_at'] ?? null,
-            ]);
-        }
+        self::seedBlogPosts($seedDir);
 
         // Menus
         $menus = json_decode(file_get_contents("$seedDir/menus.json"), true);
@@ -371,6 +356,116 @@ final class Seeder
             password_hash('Abcd1234', PASSWORD_DEFAULT),
             'admin',
         ]);
+    }
+
+    /**
+     * Replace posts table contents with seed-data/blog_posts.json
+     * (gallery posts extracted from primaveragallery_db.sql).
+     */
+    public static function syncBlogPosts(string $seedDir): int
+    {
+        $pdo = Connection::get();
+        $pdo->exec('DELETE FROM posts');
+        return self::seedBlogPosts($seedDir);
+    }
+
+    /**
+     * Update only categories + tags from seed (by slug). Never touches content.
+     *
+     * @return array{updated: int, skipped: int, missing: int}
+     */
+    public static function backfillBlogTerms(string $seedDir): array
+    {
+        $pdo = Connection::get();
+        $path = "$seedDir/blog_posts.json";
+        $posts = json_decode((string) file_get_contents($path), true);
+        if (!is_array($posts)) {
+            throw new \RuntimeException("Invalid blog posts seed: {$path}");
+        }
+
+        $select = $pdo->prepare('SELECT id, categories, tags FROM posts WHERE slug = ? LIMIT 1');
+        $update = $pdo->prepare('UPDATE posts SET categories = ?, tags = ? WHERE slug = ?');
+
+        $updated = 0;
+        $skipped = 0;
+        $missing = 0;
+
+        foreach ($posts as $post) {
+            if (!is_array($post) || empty($post['slug'])) {
+                continue;
+            }
+            $slug = (string) $post['slug'];
+            $select->execute([$slug]);
+            $row = $select->fetch();
+            if (!$row) {
+                $missing++;
+                continue;
+            }
+
+            $categories = json_encode($post['categories'] ?? [], JSON_UNESCAPED_UNICODE);
+            $tags = json_encode($post['tags'] ?? [], JSON_UNESCAPED_UNICODE);
+
+            $sameCategories = self::jsonListsEqual($row['categories'] ?? null, $categories);
+            $sameTags = self::jsonListsEqual($row['tags'] ?? null, $tags);
+            if ($sameCategories && $sameTags) {
+                $skipped++;
+                continue;
+            }
+
+            $update->execute([$categories, $tags, $slug]);
+            $updated++;
+        }
+
+        return compact('updated', 'skipped', 'missing');
+    }
+
+    private static function jsonListsEqual(mixed $existing, string $incomingJson): bool
+    {
+        $a = is_string($existing) ? json_decode($existing, true) : $existing;
+        $b = json_decode($incomingJson, true);
+        if (!is_array($a)) {
+            $a = [];
+        }
+        if (!is_array($b)) {
+            $b = [];
+        }
+        return json_encode($a, JSON_UNESCAPED_UNICODE) === json_encode($b, JSON_UNESCAPED_UNICODE);
+    }
+
+    private static function seedBlogPosts(string $seedDir): int
+    {
+        $pdo = Connection::get();
+        $path = "$seedDir/blog_posts.json";
+        $posts = json_decode((string) file_get_contents($path), true);
+        if (!is_array($posts)) {
+            throw new \RuntimeException("Invalid blog posts seed: {$path}");
+        }
+
+        $insert = $pdo->prepare(
+            'INSERT INTO posts (wp_id, title, slug, content, excerpt, featured_image, categories, tags, published_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        );
+
+        $count = 0;
+        foreach ($posts as $post) {
+            if (!is_array($post) || empty($post['slug'])) {
+                continue;
+            }
+            $insert->execute([
+                $post['wp_id'] ?? null,
+                $post['title'] ?? '',
+                $post['slug'],
+                $post['content'] ?? '',
+                $post['excerpt'] ?? '',
+                self::normalizeMediaUrl($post['featured_image'] ?? null),
+                json_encode($post['categories'] ?? [], JSON_UNESCAPED_UNICODE),
+                json_encode($post['tags'] ?? [], JSON_UNESCAPED_UNICODE),
+                $post['published_at'] ?? null,
+            ]);
+            $count++;
+        }
+
+        return $count;
     }
 
     private static function normalizeMediaUrl(?string $url): ?string

@@ -17,7 +17,7 @@ final class ProductService
     public function list(array $query): array
     {
         $page = max(1, (int) ($query['page'] ?? 1));
-        $perPage = min(40, max(1, (int) ($query['per_page'] ?? 40)));
+        $perPage = min(100, max(1, (int) ($query['per_page'] ?? 40)));
         $search = trim($query['search'] ?? '');
         $category = trim($query['category'] ?? '');
         $artist = trim($query['artist'] ?? '');
@@ -80,6 +80,7 @@ final class ProductService
         $stmt = $this->db->prepare($sql . " LIMIT $perPage OFFSET $offset");
         $stmt->execute($params);
         $products = array_map([$this, 'formatProduct'], $stmt->fetchAll());
+        $this->attachListCategories($products);
 
         return [
             'data' => $products,
@@ -147,6 +148,58 @@ final class ProductService
         }
 
         return $formatted;
+    }
+
+    /**
+     * Attach lightweight category rows to list payloads without N+1 queries.
+     *
+     * @param list<array<string, mixed>> $products
+     */
+    private function attachListCategories(array &$products): void
+    {
+        if ($products === []) {
+            return;
+        }
+
+        $ids = [];
+        foreach ($products as $product) {
+            $id = (int) ($product['id'] ?? 0);
+            if ($id > 0) {
+                $ids[] = $id;
+            }
+        }
+        if ($ids === []) {
+            return;
+        }
+
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $stmt = $this->db->prepare(
+            "SELECT pc.product_id, c.id, c.name, c.slug, c.sort_order
+             FROM product_category pc
+             JOIN categories c ON c.id = pc.category_id
+             WHERE pc.product_id IN ($placeholders)
+             ORDER BY c.sort_order ASC, c.name ASC"
+        );
+        $stmt->execute($ids);
+        $byProduct = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $productId = (int) $row['product_id'];
+            $byProduct[$productId][] = [
+                'id' => (int) $row['id'],
+                'name' => $row['name'],
+                'slug' => $row['slug'],
+            ];
+        }
+
+        foreach ($products as &$product) {
+            $productId = (int) ($product['id'] ?? 0);
+            $product['categories'] = $byProduct[$productId] ?? [];
+            $product['category_ids'] = array_map(
+                static fn(array $category): int => (int) $category['id'],
+                $product['categories']
+            );
+        }
+        unset($product);
     }
 
     /** @return list<int> */

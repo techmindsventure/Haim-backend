@@ -8,6 +8,8 @@ declare(strict_types=1);
  * Usage:
  *   php artisan key:generate
  *   php artisan migrate:wordpress [sql-path]
+ *   php artisan posts:sync
+ *   php artisan posts:backfill-terms
  *   php artisan storage:link
  */
 
@@ -73,6 +75,27 @@ if ($command === 'storage:link') {
         exit(1);
     }
     echo "Linked $link -> $target\n";
+    exit(0);
+}
+
+if ($command === 'posts:sync') {
+    App\Database\Connection::configure();
+    App\Database\Seeder::migrate(BASE_PATH . '/database/schema.sql');
+    App\Database\Seeder::ensureSchemaPatches();
+    $count = App\Database\Seeder::syncBlogPosts(BASE_PATH . '/database/seed-data');
+    echo "Synced {$count} gallery blog posts from seed-data/blog_posts.json\n";
+    exit(0);
+}
+
+if ($command === 'posts:backfill-terms') {
+    App\Database\Connection::configure();
+    App\Database\Seeder::ensureSchemaPatches();
+    $result = App\Database\Seeder::backfillBlogTerms(BASE_PATH . '/database/seed-data');
+    echo "Backfilled blog terms from seed-data/blog_posts.json\n";
+    echo "  updated: {$result['updated']}\n";
+    echo "  skipped (already matched): {$result['skipped']}\n";
+    echo "  missing in DB: {$result['missing']}\n";
+    echo "Content/title/images were not modified.\n";
     exit(0);
 }
 

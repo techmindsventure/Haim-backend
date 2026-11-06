@@ -55,6 +55,57 @@ final class MediaStorageService
     }
 
     /**
+     * Store an upload at an exact public storage path (e.g. /storage/uploads/2026/04/foo.png).
+     * Used to restore missing media that the site already references.
+     *
+     * @return array{path: string, original_name: string|null, mime: string|null, size: int}
+     */
+    public function restoreUploadedFile(string $targetPath): array
+    {
+        $file = $_FILES['file'] ?? null;
+        if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            throw new \InvalidArgumentException('A file is required');
+        }
+        if (($file['error'] ?? UPLOAD_ERR_OK) !== UPLOAD_ERR_OK) {
+            throw new \RuntimeException('Could not receive the file');
+        }
+
+        $normalized = MediaUrl::toPublicPath(trim($targetPath));
+        if (!str_starts_with($normalized, '/storage/uploads/')) {
+            throw new \InvalidArgumentException('Target path must be under /storage/uploads/');
+        }
+        if (str_contains($normalized, '..')) {
+            throw new \InvalidArgumentException('Invalid target path');
+        }
+
+        $tmp = (string) $file['tmp_name'];
+        $original = (string) ($file['name'] ?? basename($normalized));
+        $ext = UploadedFileType::extension($tmp, $original, (string) ($file['type'] ?? ''));
+        if ($ext === null) {
+            throw new \InvalidArgumentException('Unsupported file type. Use JPG, PNG, GIF, WebP, AVIF, SVG, MP4, or PDF.');
+        }
+
+        $relative = ltrim(substr($normalized, strlen('/storage')), '/');
+        $dest = MediaUrl::diskRoot() . '/' . $relative;
+        $destDir = dirname($dest);
+        if (!is_dir($destDir) && !mkdir($destDir, 0755, true) && !is_dir($destDir)) {
+            throw new \RuntimeException('Could not create upload directory');
+        }
+        if (!move_uploaded_file($tmp, $dest) && !rename($tmp, $dest) && !copy($tmp, $dest)) {
+            throw new \RuntimeException('Could not store the uploaded file');
+        }
+
+        $size = (int) ($file['size'] ?? (is_file($dest) ? filesize($dest) : 0));
+
+        return [
+            'path' => MediaUrl::absolute($normalized) ?? $normalized,
+            'original_name' => $original,
+            'mime' => UploadedFileType::mimeForExtension($ext),
+            'size' => $size,
+        ];
+    }
+
+    /**
      * @return non-empty-string|null file extension when the upload is allowed
      */
     public function extensionForUpload(string $tmp, string $originalName, string $clientType = ''): ?string

@@ -4,19 +4,51 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\Support\BlogTopics;
+
 final class PostController extends BaseController
 {
     public function index(array $params, array $query): array
     {
+        $idsParam = trim((string) ($query['ids'] ?? ''));
+        if ($idsParam !== '') {
+            return $this->indexByIds($idsParam);
+        }
+
         $page = max(1, (int) ($query['page'] ?? 1));
         $perPage = min(24, max(1, (int) ($query['per_page'] ?? 12)));
         $offset = ($page - 1) * $perPage;
 
         $order = strtolower((string) ($query['order'] ?? 'desc')) === 'asc' ? 'ASC' : 'DESC';
 
-        $total = (int) $this->db()->query('SELECT COUNT(*) FROM posts')->fetchColumn();
-        $stmt = $this->db()->prepare("SELECT * FROM posts ORDER BY published_at {$order} LIMIT ? OFFSET ?");
-        $stmt->execute([$perPage, $offset]);
+        $category = trim((string) ($query['category'] ?? ''));
+        $tag = trim((string) ($query['tag'] ?? ''));
+
+        $where = [];
+        $bind = [];
+        if ($category !== '') {
+            $slugs = BlogTopics::filterSlugs($category);
+            $parts = [];
+            foreach ($slugs as $s) {
+                $parts[] = 'JSON_SEARCH(categories, \'one\', ?, NULL, \'$[*].slug\') IS NOT NULL';
+                $bind[] = $s;
+            }
+            $where[] = '(' . implode(' OR ', $parts) . ')';
+        }
+        if ($tag !== '') {
+            $where[] = 'JSON_SEARCH(tags, \'one\', ?, NULL, \'$[*].slug\') IS NOT NULL';
+            $bind[] = $tag;
+        }
+        $whereSql = $where ? ('WHERE ' . implode(' AND ', $where)) : '';
+
+        $countStmt = $this->db()->prepare("SELECT COUNT(*) FROM posts {$whereSql}");
+        $countStmt->execute($bind);
+        $total = (int) $countStmt->fetchColumn();
+
+        $stmt = $this->db()->prepare(
+            "SELECT * FROM posts {$whereSql} ORDER BY published_at {$order} LIMIT ? OFFSET ?"
+        );
+        $stmt->execute([...$bind, $perPage, $offset]);
         $posts = array_map([$this, 'formatPost'], $stmt->fetchAll());
 
         return [
@@ -25,7 +57,66 @@ final class PostController extends BaseController
                 'current_page' => $page,
                 'per_page' => $perPage,
                 'total' => $total,
-                'last_page' => max(1, (int) ceil($total / $perPage)),
+                'last_page' => max(1, (int) ceil($total / max(1, $perPage))),
+                'category' => $category !== '' ? $category : null,
+                'tag' => $tag !== '' ? $tag : null,
+            ],
+        ];
+    }
+
+    /** Fetch posts by explicit IDs, preserving request order (homepage featured slots). */
+    private function indexByIds(string $idsParam): array
+    {
+        $ids = [];
+        $seen = [];
+        foreach (preg_split('/\s*,\s*/', $idsParam) ?: [] as $raw) {
+            $id = (int) $raw;
+            if ($id <= 0 || isset($seen[$id])) {
+                continue;
+            }
+            $seen[$id] = true;
+            $ids[] = $id;
+            if (count($ids) >= 12) {
+                break;
+            }
+        }
+
+        if (!$ids) {
+            return [
+                'data' => [],
+                'meta' => [
+                    'current_page' => 1,
+                    'per_page' => 0,
+                    'total' => 0,
+                    'last_page' => 1,
+                    'ids' => [],
+                ],
+            ];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $stmt = $this->db()->prepare("SELECT * FROM posts WHERE id IN ({$placeholders})");
+        $stmt->execute($ids);
+        $byId = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $byId[(int) $row['id']] = $this->formatPost($row);
+        }
+
+        $posts = [];
+        foreach ($ids as $id) {
+            if (isset($byId[$id])) {
+                $posts[] = $byId[$id];
+            }
+        }
+
+        return [
+            'data' => $posts,
+            'meta' => [
+                'current_page' => 1,
+                'per_page' => count($posts),
+                'total' => count($posts),
+                'last_page' => 1,
+                'ids' => $ids,
             ],
         ];
     }

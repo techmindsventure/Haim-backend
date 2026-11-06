@@ -1,3 +1,6 @@
 /database/*.sqlite
 /storage/app/public/uploads
 /public/storage
+../.local-mariadb/*.zip
+.DS_Store
+.env 

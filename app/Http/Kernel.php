@@ -51,6 +51,8 @@ final class Kernel
         'POST /api/admin/login' => [AuthController::class, 'login'],
         'POST /api/admin/logout' => [AuthController::class, 'logout'],
         'GET /api/admin/me' => [AuthController::class, 'me'],
+        'PUT /api/admin/profile' => [AuthController::class, 'updateProfile'],
+        'PATCH /api/admin/profile' => [AuthController::class, 'updateProfile'],
         'GET /api/admin/dashboard' => [DashboardController::class, 'index'],
 
         'GET /api/admin/products' => [ProductAdminController::class, 'index'],

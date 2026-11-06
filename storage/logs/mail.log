@@ -39,3 +39,87 @@ Message: This is a temporary QA inquiry and will be deleted.
 Consent: 1
 
 ---
+2026-10-03T00:26:24+00:00 TO: contact@primaveragallery.com REPLY-TO: test-sender@example.com SUBJECT: SMTP test — Product Inquiry wiring
+This is a test from the Primavera Gallery API SMTP mailer.
+If you received this, Gmail SMTP is working.
+
+---
+2026-10-03T00:26:28+00:00 TO: contact@primaveragallery.com REPLY-TO: test-sender@example.com SUBJECT: SMTP test — Product Inquiry wiring
+This is a test from the Primavera Gallery API SMTP mailer.
+If you received this, Gmail SMTP is working.
+
+---
+2026-10-03T00:27:56+00:00 TO: contact@primaveragallery.com REPLY-TO: test-sender@example.com SUBJECT: SMTP test — Product Inquiry wiring
+This is a test from the Primavera Gallery API SMTP mailer.
+If you received this, Gmail SMTP is working.
+
+---
+2026-10-03T00:28:05+00:00 TO: contact@primaveragallery.com REPLY-TO: buyer@example.com SUBJECT: New submission for Guebelin 18k and Sapphire Ring Watch
+Guebelin 18k and Sapphire Ring Watch
+
+Name: SMTP Wire Test
+Email: buyer@example.com
+Phone: 212-555-0100
+Address: NY
+
+Message:
+Testing product inquiry SMTP wiring from local API.
+
+Product ID: 1
+
+---
+2026-10-05T17:11:34+00:00 TO: contact@primaveragallery.com REPLY-TO: wdgtest@yopmail.com SUBJECT: Contact Form Submission
+New contact submission
+
+Name: Gordan Chase
+Email: wdgtest@yopmail.com
+Phone: 16464313060
+Subject: Test SMTP
+Message: Hi, lorem ipsum dio
+Consent: 1
+
+---
+2026-10-05T17:17:25+00:00 TO: contact@primaveragallery.com REPLY-TO: wdgtest@yopmail.com SUBJECT: New submission for Guebelin 18k and Sapphire Ring Watch, C1930s
+Guebelin 18k and Sapphire Ring Watch, C1930s
+
+Name: Gordan Chase
+Email: wdgtest@yopmail.com
+Phone: 16464313060
+Address: ABC, XYZ, Austin, Texas, USA
+
+Message:
+Lorem ipsum dio, test
+
+Product ID: 633
+
+---
+2026-10-05T17:22:58+00:00 TO: contact@primaveragallery.com REPLY-TO: wdgtest@yopmail.com SUBJECT: New submission for Guebelin 18k and Sapphire Ring Watch, C1930s
+Guebelin 18k and Sapphire Ring Watch, C1930s
+
+Name: Gordan Chase
+Email: wdgtest@yopmail.com
+Phone: 16464313060
+Address: Abc, XYz, test, Austin, Texas, USA
+
+Message:
+Lorem ipsum dio,test
+
+Product ID: 633
+View on website: http://localhost:3000/product/guebelin-18k-and-sapphire-ring-watch-c1930s
+
+---
+2026-10-05T20:35:45+00:00 TO: contact@primaveragallery.com REPLY-TO: wdgtest@yopmail.com SUBJECT: New submission for Guebelin 18k and Sapphire Ring Watch, C1930s
+Guebelin 18k and Sapphire Ring Watch, C1930s
+
+Name: Gordan  Chase
+Email: wdgtest@yopmail.com
+Phone: 16464313060
+Address: ABC, XYZ, Austin, Texas, USA
+
+Message:
+lorem ipsum dio
+
+Product ID: 633
+View on website: http://localhost:3000/product/guebelin-18k-and-sapphire-ring-watch-c1930s
+
+---
