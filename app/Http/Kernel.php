@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\Admin\MenuAdminController;
 use App\Http\Controllers\Api\Admin\NotificationAdminController;
 use App\Http\Controllers\Api\Admin\PageAdminController;
 use App\Http\Controllers\Api\Admin\PostAdminController;
+use App\Http\Controllers\Api\Admin\PeriodAdminController;
 use App\Http\Controllers\Api\Admin\ProductAdminController;
 use App\Http\Controllers\Api\Admin\RedirectAdminController;
 use App\Http\Controllers\Api\Admin\SubmissionAdminController;
@@ -76,6 +77,9 @@ final class Kernel
         'PUT /api/admin/artists/{id}' => [ArtistAdminController::class, 'update'],
         'PATCH /api/admin/artists/{id}' => [ArtistAdminController::class, 'update'],
         'DELETE /api/admin/artists/{id}' => [ArtistAdminController::class, 'destroy'],
+
+        'GET /api/admin/periods' => [PeriodAdminController::class, 'index'],
+        'POST /api/admin/periods' => [PeriodAdminController::class, 'store'],
 
         'GET /api/admin/posts' => [PostAdminController::class, 'index'],
         'POST /api/admin/posts' => [PostAdminController::class, 'store'],
