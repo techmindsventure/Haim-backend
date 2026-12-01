@@ -11,8 +11,11 @@ final class ProductAdminController extends AdminController
     public function index(array $params, array $query, array $body = []): array
     {
         $service = new ProductService($this->db());
-        $query['per_page'] = min(100, max(1, (int) ($query['per_page'] ?? 40)));
-        return $service->list($query);
+        // Admin catalog is grouped by category; allow a high page size so the
+        // panel can load the full matching set instead of a misleading first page.
+        $maxPerPage = 1000;
+        $query['per_page'] = min($maxPerPage, max(1, (int) ($query['per_page'] ?? 100)));
+        return $service->list($query, $maxPerPage);
     }
 
     public function show(array $params, array $query, array $body = []): array

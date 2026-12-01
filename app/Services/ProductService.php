@@ -14,10 +14,11 @@ final class ProductService
 {
     public function __construct(private PDO $db) {}
 
-    public function list(array $query): array
+    public function list(array $query, int $maxPerPage = 100): array
     {
         $page = max(1, (int) ($query['page'] ?? 1));
-        $perPage = min(100, max(1, (int) ($query['per_page'] ?? 40)));
+        $maxPerPage = min(2000, max(1, $maxPerPage));
+        $perPage = min($maxPerPage, max(1, (int) ($query['per_page'] ?? 40)));
         $search = trim($query['search'] ?? '');
         $category = trim($query['category'] ?? '');
         $artist = trim($query['artist'] ?? '');
